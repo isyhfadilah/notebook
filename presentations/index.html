@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threads — Presentasi Artificial Intelligence</title>
+  <style>
+    :root {
+      --bg: #e5e5e5;
+      --surface: #ffffff;
+      --panel: #f5f5f5;
+      --text: #101010;
+      --muted: #545454;
+      --border: #dcdcdc;
+      --ink: #171717;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      line-height: 1.5;
+    }
+
+    .canvas {
+      width: 100%;
+      max-width: 980px;
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: 0 16px 70px rgba(0, 0, 0, 0.08);
+      padding: 48px 56px 40px 76px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas::before {
+      content: '';
+      position: absolute;
+      left: 38px;
+      top: 96px;
+      bottom: 44px;
+      width: 2px;
+      background: #e4e4e4;
+    }
+
+    .canvas::after {
+      content: '';
+      position: absolute;
+      left: 32px;
+      top: 102px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid #111;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #505050;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: #111;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      flex-shrink: 0;
+    }
+
+    .brand svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.06;
+      letter-spacing: -1.8px;
+      margin: 0 0 14px;
+      font-weight: 700;
+    }
+
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0 0 36px;
+      max-width: 640px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 26px 22px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-3px);
+      background: #ffffff;
+      border-color: #171717;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      outline: none;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .slides-count {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+
+    .card h2 {
+      font-size: 26px;
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      margin: 0 0 10px;
+    }
+
+    .card p {
+      font-size: 15px;
+      color: #3a3a3a;
+      margin: 0 0 22px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .meta span {
+      font-size: 12px;
+      color: #333;
+      background: #ffffff;
+      border: 1px solid #d4d4d4;
+      border-radius: 999px;
+      padding: 5px 11px;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid #e0e0e0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 15px;
+      transition: transform 0.18s ease;
+    }
+
+    .card:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    footer {
+      margin-top: 34px;
+      padding-top: 16px;
+      border-top: 1px solid #e4e4e4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      color: #606060;
+      text-transform: uppercase;
+    }
+
+    footer strong {
+      color: #111;
+    }
+
+    @media (max-width: 760px) {
+      .canvas {
+        padding: 30px 24px 28px;
+      }
+
+      .canvas::before,
+      .canvas::after {
+        display: none;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <header>
+      <div class="eyebrow">Artificial Intelligence · Presentations</div>
+      <div class="brand" aria-label="Threads">
+        <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/>
+        </svg>
+        <span>Threads</span>
+      </div>
+    </header>
+
+    <h1>Analisis Sentimen<br>Pengguna Threads.</h1>
+    <p class="lead">Pilih dek presentasi di bawah ini — dari preprocessing ulasan Google Play hingga evaluasi dan tuning lima model klasifikasi sentimen.</p>
+
+    <section class="cards" aria-label="Daftar Presentasi">
+      <a class="card" href="/week9" data-local="Week9_Threads_Presentasi.html">
+        <div>
+          <div class="card-top">
+            <span class="badge">Week 9</span>
+            <span class="slides-count">19 slide</span>
+          </div>
+          <h2>Dari ulasan menjadi data.</h2>
+          <p>Preprocessing sentimen pengguna Threads dari 20.000 ulasan Google Play menjadi 11.449 ulasan bersih siap analisis.</p>
+          <div class="meta">
+            <span>Scraping &amp; Cleaning</span>
+            <span>Normalisasi</span>
+            <span>Negasi dijaga</span>
+          </div>
+        </div>
+        <div class="card-foot">
+          <span>Buka Presentasi Week 9</span>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="card" href="/week11" data-local="Week11_Threads_Presentasi.html">
+        <div>
+          <div class="card-top">
+            <span class="badge">Week 11</span>
+            <span class="slides-count">21 slide</span>
+          </div>
+          <h2>Skornya tinggi. Bisa dipercaya?</h2>
+          <p>Evaluasi 5 model klasifikasi sentimen (TF-IDF + Stratified CV), perbandingan accuracy vs macro F1, dan confusion matrix.</p>
+          <div class="meta">
+            <span>5 Model ML</span>
+            <span>Macro F1: 0,604</span>
+            <span>Trust the score</span>
+          </div>
+        </div>
+        <div class="card-foot">
+          <span>Buka Presentasi Week 11</span>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+    </section>
+
+    <footer>
+      <span>Threads / Google Play / com.instagram.barcelona</span>
+      <strong>Week 9 &amp; Week 11</strong>
+    </footer>
+  </main>
+
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.querySelectorAll('a[data-local]').forEach(function (link) {
+        link.setAttribute('href', link.getAttribute('data-local'));
+      });
+    }
+  </script>
+</body>
+</html>
