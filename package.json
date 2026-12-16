@@ -1,0 +1,8 @@
+{
+  "name": "artificial-intelligent",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "commit": "bun run scripts/auto-commit.ts"
+  }
+}
