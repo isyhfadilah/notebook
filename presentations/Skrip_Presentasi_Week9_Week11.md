@@ -1,149 +1,103 @@
-# Skrip Presentasi Week 9 & Week 11 — Threads
+# Naskah Narasi Presentasi Week 9 & Week 11
 
-Dokumen ini menjadi panduan bicara untuk kedua presentasi. Pakai kalimatnya sebagai pegangan; tidak perlu dibaca persis. Semua anggota sebaiknya memahami kedua bagian agar bisa menjawab tanya jawab.
+Naskah ini membantu presenter menjelaskan alasan, hubungan, dan makna hasil—bukan membaca ulang teks slide. Gunakan dengan bahasa sendiri. Estimasi: Week 9 sekitar 8 menit; Week 11 sekitar 10–12 menit.
 
-## Angka dan batasan yang perlu diingat
+## Pembuka bersama
 
-- Week 9: 20.000 ulasan mentah; 11.449 tersisa; 8.551 dibuang secara gabungan karena teks kosong atau duplikat. Notebook tidak memisahkan jumlah masing-masing.
-- Label mentah: 15.161 positif, 3.635 negatif, 1.204 netral. Label akhir: 7.289 positif, 3.260 negatif, 900 netral.
-- Week 11: 11.449 ulasan; train 9.159, test 2.290; DROP_NEUTRAL=False. Baseline accuracy 0,637 dan macro F1 0,259.
-- Confusion matrix slide 10 Week 11 adalah hasil model awal. Hitungan manual slide 12 juga memakai hasil awal. Matrix slide 11 berasal dari notebook lanjutan Pertemuan 12; Random Forest memakai 100 pohon, sementara Week 11 memakai 200.
-- Notebook Week 11 mengevaluasi test sebelum dan sesudah tuning. Jangan mengatakan test hanya disentuh sekali.
+“Dua presentasi ini menceritakan satu proses. Pertama, bagaimana ulasan pengguna diubah menjadi dataset yang bisa dibaca model. Kedua, bagaimana model belajar dari dataset itu dan bagaimana kita memeriksa apakah skornya dapat dipercaya. Jadi, angka akhir tidak berdiri sendiri: angka itu dipengaruhi label, cara membersihkan teks, dan cara menguji model.”
 
-## Week 9 — Data dan preprocessing
+# Week 9 — Dari ulasan menjadi dataset
 
-Pembagian bicara: Orang 1 slide 1–4; Orang 2 slide 5–7; Orang 3 slide 8–12; Orang 4 slide 13–19.
+## Slide 1–4 · Mengapa data perlu disiapkan?
 
-### Slide 1 — Dari ulasan menjadi data
-“Kami mengambil ulasan Threads dari Google Play dan menyiapkannya untuk analisis sentimen. Dari 20.000 ulasan awal, 11.449 tersisa setelah preprocessing.”
+“Bayangkan kita ingin mengetahui pengalaman pengguna Threads dari 20.000 komentar. Membaca satu per satu akan lama dan penilaiannya bisa tidak konsisten. Karena itu kami menyiapkan data agar model bisa mencari pola secara sistematis.
 
-### Slide 2 — Mengapa Threads?
-“Kami memilih Threads untuk melihat pengalaman pengguna, termasuk keluhan dan apresiasi. Data diambil dari Google Play, APP_ID com.instagram.barcelona, dengan bahasa dan negara Indonesia, pada 16 Desember 2026.”
+Kami memilih Threads karena ingin melihat keluhan dan apresiasi yang benar-benar ditulis pengguna. Ulasan diambil dari Google Play, APP_ID com.instagram.barcelona, dalam bahasa dan negara Indonesia, pada 16 Desember 2026. Dari ulasan awal, 15.161 berlabel positif, 3.635 negatif, dan 1.204 netral. Grafik memperlihatkan bahwa kelas positif jauh lebih besar daripada netral.
 
-### Slide 3 — Suara positif mendominasi
-“Grafik ini menunjukkan distribusi bintang dan label pada 20.000 ulasan mentah. Positif berjumlah 15.161, negatif 3.635, dan netral 1.204; kelasnya tidak seimbang.”
+Label dibuat dari bintang: satu-dua negatif, tiga netral, empat-lima positif. Ini membantu menyediakan label untuk belajar, tetapi rating bukan kebenaran mutlak tentang isi teks. Orang bisa memberi rating yang kurang selaras dengan kalimatnya. Jadi sejak awal kita tahu bahwa model belajar dari label yang mungkin bising.”
 
-### Slide 4 — Bintang adalah label lemah
-“Bintang 1–2 diberi label negatif, 3 netral, dan 4–5 positif. Ini label lemah karena rating hanya pendekatan sentimen dan belum tentu sesuai dengan isi teks.”
+Transisi: “Sesudah mengetahui bentuk data dan batas labelnya, kami membersihkan teks tanpa mengubah makna yang penting.”
 
-### Slide 5 — Satu urutan yang konsisten
-“Alurnya mencakup anonimisasi, pelabelan, cleaning, normalisasi, stopwords, penyaringan, lalu BoW dan TF-IDF. Nama pengguna dan kolom identitas tidak disimpan, walau teks ulasan sendiri masih bisa memuat informasi pribadi.”
+## Slide 5–7 · Cleaning sebagai urutan, bukan penghapusan acak
 
-### Slide 6 — Satu ulasan, langkah demi langkah
-“Ini contoh ulasan asli dari notebook. Teks diproses dengan menghapus HTML dan URL, lowercase, hanya huruf, lalu merapikan spasi. Contoh ini tidak mengandung HTML atau URL.”
+“Cleaning dilakukan berurutan: hapus HTML dan URL, ubah ke huruf kecil, pertahankan huruf, lalu rapikan spasi. Urutan ini penting. URL dikenali melalui simbol seperti titik dua dan garis miring; jika simbol dibuang dulu, potongan alamat bisa tertinggal. Lowercase dilakukan sebelum pencocokan kamus agar bentuk seperti GK dan gk diperlakukan sama.
 
-### Slide 7 — Mengapa cleaning harus berurutan?
-“URL dibuang sebelum simbol dihapus, karena simbol membantu mengenali alamatnya. Lowercase dilakukan sebelum pencocokan kamus agar variasi huruf besar dan kecil dianggap sama.”
+[Klik tombol langkah berikutnya.] Perhatikan satu ulasan asli berubah tahap demi tahap. Pada contoh ini tidak ada URL atau HTML, sehingga bagian tersebut tidak mengubah tampilannya. Pemeriksaan seluruh data juga menemukan nol teks dengan pola URL atau HTML. Nama pengguna dan kolom identitas dibuang, walaupun teks ulasan sendiri masih mungkin mengandung informasi pribadi.”
 
-### Slide 8 — Kamus dibuat dari kosakata data
-“Kami melihat kata yang sering muncul, lalu membuat kamus slang sendiri. Misalnya gak, gk, dan ga diseragamkan menjadi tidak.”
+## Slide 8–12 · Menormalkan bahasa, menjaga makna
 
-### Slide 9 — Daftar normalisasi yang digunakan (1)
-“Bagian ini menunjukkan kata seperti yg menjadi yang, udah menjadi sudah, dan gw menjadi saya. Huruf identik berulang dipadatkan sebelum kamus diterapkan.”
+“Pengguna menulis kata yang sama dengan variasi berbeda. Kami melihat kosakata yang benar-benar muncul lalu membuat kamus sendiri. Contohnya gak, ga, dan gk diseragamkan menjadi tidak; huruf yang berulang dipadatkan sebelum kamus dipakai. Ini mengurangi variasi yang tidak perlu, tetapi kamus hanya menangani kata yang kami masukkan. Typo baru bisa lolos.
 
-### Slide 10 — Daftar normalisasi yang digunakan (2)
-“Ini lanjutan kamus, termasuk apk menjadi aplikasi dan komen menjadi komentar. Kata yang tidak ada di kamus, termasuk sebagian typo, dapat tetap tersisa.”
+Hal terpenting adalah negasi. [Klik tombol negasi.] Jika kata tidak dihapus dari tidak bagus, maknanya berubah menjadi bagus. Karena itu tidak, bukan, belum, dan beberapa negasi lain dipertahankan. Sebanyak 2.627 ulasan terdeteksi mengandung negasi yang diperiksa.
 
-### Slide 11 — Negasi harus tetap hidup
-“Negasi seperti tidak, bukan, dan belum dipertahankan. Jika tidak dihapus dari tidak bagus, hasilnya menjadi bagus dan makna berbalik. Ada 2.627 ulasan yang mengandung negasi yang diperiksa.”
+Kami mencoba stemming Sastrawi pada contoh seperti pengaturan menjadi atur, tetapi tidak mengaktifkannya pada dataset akhir. Alasannya menjaga bentuk kata dan menghemat waktu. Ini keputusan metode, bukan klaim bahwa tanpa stemming terbukti menghasilkan skor lebih baik; kami tidak membandingkan kedua pilihan lewat eksperimen.”
 
-### Slide 12 — Dicontohkan, tidak diaktifkan
-“Stemming Sastrawi dicontohkan, misalnya pengaturan menjadi atur. Namun stemming tidak diaktifkan pada dataset akhir; pertimbangannya menjaga bentuk kata dan menghemat proses. Kami tidak menguji dampaknya pada skor model.”
+## Slide 13–19 · Hasil dan apa yang dipelajari
 
-### Slide 13 — Dari mentah sampai siap dipakai
-“Slide ini mengikuti satu ulasan yang sama dari teks mentah sampai clean_text. Slang yang dikenal dinormalisasi, negasi dijaga, dan typo yang tidak dikenal bisa tertinggal.”
+“Contoh ulasan diikuti dari teks mentah sampai clean_text. Kita dapat melihat kata slang yang dikenal berubah, negasi tetap ada, dan typo yang tidak tercakup kamus masih mungkin tertinggal.
 
-### Slide 14 — 20.000 menjadi 11.449
-“Dari 20.000 ulasan, 11.449 atau sekitar 57,25 persen digunakan. Sebanyak 8.551 baris dibuang karena teks kosong atau duplikat clean_text; notebook tidak mencatat rincian masing-masing.”
+Dari 20.000 ulasan awal, 11.449 tersisa setelah teks kosong dan duplikat clean_text dibuang. Jadi 8.551 baris dihapus secara gabungan. Notebook tidak mencatat jumlah kosong dan duplikat secara terpisah, maka kita tidak membagi angka itu tanpa bukti. Setelah penyaringan, kelas positif tetap terbesar: 7.289, disusul 3.260 negatif dan 900 netral.
 
-### Slide 15 — Komposisi kelas ikut berubah
-“Setelah penyaringan, kelas positif tetap terbesar: 7.289, lalu negatif 3.260, dan netral 900. Ketimpangan ini perlu diingat ketika menilai model.”
+Teks lalu diubah menjadi angka. Bag of Words menghitung kemunculan kata; TF-IDF memberi bobot pada kata berdasarkan kemunculan di ulasan dan kelangkaannya di kumpulan data. Bigram membantu mempertahankan frasa seperti tidak bagus. Keputusan label, cleaning, kamus, stopwords, stemming, dan parameter fitur dirangkum supaya proses dapat diulang.
 
-### Slide 16 — Kata diubah menjadi fitur numerik
-“Bag of Words menghitung kemunculan kata. TF-IDF memberi bobot menurut frekuensi kata di ulasan dan kelangkaannya di seluruh kumpulan data.”
+Jadi keluaran Week 9 bukan sekadar teks yang lebih rapi. Kita sekarang punya dataset dengan aturan yang diketahui, siap dipakai di Week 11. Namun label berasal dari bintang, kelas tetap tidak seimbang, dan satu aplikasi saja belum mewakili semua pengguna aplikasi.”
 
-### Slide 17 — Unigram + bigram menjaga konteks
-“Unigram memakai satu kata; bigram memakai dua kata berurutan, sehingga frasa seperti tidak bagus tetap terlihat. Parameter utamanya ngram 1–2, min_df 2, dan maksimal 30.000 fitur.”
+Transisi: “Dataset sudah siap. Berikutnya kita uji apakah model benar-benar belajar membedakan sentimen, terutama kelas yang jumlahnya sedikit.”
 
-### Slide 18 — Ringkasan yang dapat direproduksi
-“Tabel ini merangkum label, cleaning, slang, stopwords, stemming, penyaringan, fitur, dan kolom CSV. Ini membantu orang lain mengulang preprocessing yang sama.”
+# Week 11 — Dari skor ke bukti
 
-### Slide 19 — Dataset siap
-“Dataset akhir berisi 11.449 ulasan untuk pemodelan Week 11. Batasannya mencakup label bintang yang lemah, kelas tidak seimbang, slang belum lengkap, satu aplikasi, dan teks campuran bahasa.”
+## Slide 1–4 · Pembanding sebelum model
 
-## Week 11 — Model dan kepercayaan terhadap skor
+“Di Week 11 pertanyaannya bukan sekadar model mana yang menang, tetapi apakah skor itu adil untuk semua kelas. Kami mempertahankan tiga kelas karena DROP_NEUTRAL bernilai False. Data dibagi secara stratifikasi: 9.159 train dan 2.290 test. TF-IDF dipelajari dari train, supaya test tidak ikut membentuk fitur.
 
-Pembagian bicara: Orang 1 slide 1–4; Orang 2 slide 5–9; Orang 3 slide 10–14; Orang 4 slide 15–21.
+Sebelum model, kami memakai baseline: selalu menebak kelas terbanyak, positif. Baseline mendapat accuracy 0,637, tetapi macro F1 hanya 0,259 karena tidak mengenali negatif dan netral. Ini contoh nyata accuracy yang tampak lumayan akibat kelas positif mendominasi. Macro F1 memberi bobot setara ke setiap kelas sehingga kegagalan pada kelas kecil terlihat.”
 
-### Slide 1 — Skornya tinggi. Bisa dipercaya?
-“Kami membandingkan lima model untuk sentimen Threads. Pertanyaannya bukan hanya siapa yang skornya tinggi, tetapi apakah skor itu mewakili semua kelas dan dapat dipercaya.”
+## Slide 5–9 · Lima model, hasil yang menjawab pertanyaan berbeda
 
-### Slide 2 — Dataset yang digunakan
-“Kami memakai 11.449 ulasan dan mempertahankan tiga kelas karena DROP_NEUTRAL=False. Positif 7.289, negatif 3.260, netral 900.”
+“Kami membandingkan lima pendekatan. KNN melihat tetangga yang mirip; SVM mencari batas pemisah; Naive Bayes menghitung peluang kata; Decision Tree membuat keputusan bertahap; Random Forest menggabungkan banyak pohon. GridSearchCV mencoba parameter menggunakan macro F1 pada lima fold train, dengan TF-IDF di dalam Pipeline.
 
-### Slide 3 — Pembagian data & fitur
-“Data dibagi secara stratifikasi: 9.159 train dan 2.290 test. TF-IDF dipelajari dari train saja. Pada cross-validation, Pipeline mengulang aturan itu di setiap fold.”
+Pada contoh ulasan, SVM awal berhasil mengenali keluhan negatif. Demo KNN memilih positif karena tetangga yang ditampilkan positif. Ini menunjukkan intuisi voting dan kemungkinan salah. Demo jarak memakai Euclidean, sedangkan model KNN eksperimen memakai cosine, jadi ini ilustrasi konsep, bukan rekonstruksi prediksi persis.
 
-### Slide 4 — Baseline
-“Baseline selalu menebak positif, kelas terbanyak. Accuracy-nya 0,637, tetapi macro F1 hanya 0,259; recall negatif dan netral nol. Accuracy tampak baik karena didominasi kelas positif.”
+Setelah tuning, SVM memiliki macro F1 test tertinggi, 0,604. Naive Bayes memiliki accuracy tertinggi, 0,799, tetapi macro F1 0,572. Jadi ‘paling akurat’ belum tentu ‘paling seimbang’. Recall netral masih rendah pada semua model.”
 
-### Slide 5 — Lima cara membaca sentimen
-“KNN melakukan voting tetangga; SVM mencari batas pemisah; Naive Bayes menghitung peluang; Decision Tree membuat keputusan bertahap; Random Forest menggabungkan banyak pohon.”
+## Slide 10–14 · Membaca kesalahan dan risiko model
 
-### Slide 6 — Satu ulasan asli, dua prediksi
-“Ulasan ini berlabel negatif. SVM awal memprediksi negatif dengan kontribusi kata tidak yang kuat. Demo KNN memilih positif dari lima tetangga. Catatan: demo memakai Euclidean, sedangkan model KNN memakai cosine, jadi ini ilustrasi voting, bukan penjelasan persis prediksi model.”
+“Confusion matrix menunjukkan label yang benar dan yang tertukar. Slide 10 dan hitungan manual memakai model awal sebelum tuning. Slide 11 berasal dari evaluasi lanjutan Pertemuan 12; Random Forest di sana memakai 100 pohon, sedangkan Week 11 memakai 200. Sebutkan perbedaan ini agar audiens tidak mengira semua angka berasal dari konfigurasi identik.
 
-### Slide 7 — Bagaimana tuning dilakukan?
-“GridSearchCV memakai 5-fold stratified cross-validation dan macro F1. TF-IDF diletakkan di Pipeline agar setiap fold belajar dari bagian train-nya.”
+Untuk SVM awal, kelas negatif punya TP 473, FP 176, dan FN 179. Dari sini precision 0,729, recall 0,725, dan F1 0,727. Macro F1 merata-ratakan F1 ketiga kelas; karena F1 netral rendah, skor keseluruhan ikut turun.
 
-### Slide 8 — Parameter terbaik tiap model
-“Tabel ini mencatat parameter dengan skor CV macro F1 tertinggi. Contohnya SVM memilih C 0,1 dan class_weight balanced.”
+Tabel nilai C menunjukkan underfitting saat train dan CV sama-sama rendah. Saat C besar, train naik tinggi tetapi CV tertinggal—indikasi overfitting. Untuk imbalance, class_weight memberi macro F1 CV terbaik pada percobaan ini; oversampling tidak otomatis membantu. Oversampling harus hanya terjadi di bagian train pada tiap fold, supaya salinan ulasan tidak bocor ke validasi atau test.”
 
-### Slide 9 — Hasil test setelah tuning
-“Linear SVM memiliki macro F1 test tertinggi, 0,604. Naive Bayes memiliki accuracy tertinggi, 0,799. Recall netral tetap rendah pada semua model.”
+## Slide 15–18 · Kestabilan dan kepercayaan skor
 
-### Slide 10 — Confusion matrix sebelum tuning
-“Matrix ini berasal dari model awal. Baris adalah label sebenarnya, kolom prediksi; diagonal adalah benar dan sel lain adalah kesalahan. Ini bukan matrix setelah tuning.”
+“Cross-validation diulang 15 kali, dari lima fold dan tiga ulangan. SVM memperoleh macro F1 0,595 dengan standar deviasi 0,012. Mean menggambarkan skor rata-rata; std menunjukkan variasi antar-fold, bukan janji untuk data baru. Skor CV dan test berdekatan pada eksperimen ini, tetapi itu belum membuktikan generalisasi ke semua kondisi.
 
-### Slide 11 — Confusion matrix evaluasi lanjutan
-“Notebook Pertemuan 12 adalah lanjutan dan menampilkan matrix setelah tuning. Random Forest di sana memakai 100 pohon, sedangkan Week 11 memakai 200, jadi hasilnya bisa sedikit berbeda.”
+Friedman menguji perbedaan keseluruhan; Wilcoxon membandingkan pasangan; Holm mengoreksi banyak perbandingan. Pada macro F1, notebook menemukan perbedaan antarmodel dan model-model mengungguli baseline. Untuk accuracy, SVM dan KNN tidak terbukti berbeda signifikan. Tidak signifikan berarti bukti belum cukup untuk membedakan, bukan berarti keduanya pasti sama.
 
-### Slide 12 — Hitung metrik dari jumlah prediksi
-“Untuk SVM awal, kelas negatif memiliki TP 473, FP 176, FN 179. Precision 0,729, recall 0,725, F1 0,727. Macro F1 merata-ratakan ketiga kelas; kelas netral yang lemah ikut terlihat.”
+Pemeriksaan trust menemukan tidak ada teks identik di train dan test. Test hanya berisi 180 ulasan netral, jadi beberapa prediksi dapat mengubah recall kelas itu. Split waktu mendapat macro F1 0,567, dekat dengan CV acak 0,569. Ini indikasi pada data ini, bukan bukti bahwa time drift tidak ada.”
 
-### Slide 13 — Parameter C dan gap train–CV
-“C 0,01 memberi skor train dan CV rendah, tanda underfitting. C besar menaikkan skor train tetapi CV tidak ikut naik, tanda overfitting. Jangan memilih parameter berdasarkan test.”
+## Slide 19–21 · Kesimpulan yang jujur
 
-### Slide 14 — Menangani kelas tidak seimbang
-“Class_weight memberi macro F1 CV tertinggi di perbandingan ini; oversampling tidak otomatis membantu. Oversampling harus dilakukan hanya pada bagian train di setiap fold agar salinan data tidak bocor ke validasi atau test.”
+“Label bintang bisa keliru, data hanya dari Threads, dan fold CV saling tumpang tindih sehingga uji statistik perlu dibaca hati-hati. Notebook juga mengevaluasi test sebelum tuning dan kembali sesudah tuning. Karena itu aturan test hanya sekali di akhir belum sepenuhnya dipenuhi; kita harus menyebutkannya sebagai keterbatasan.
 
-### Slide 15 — Seberapa stabil skor CV?
-“Tabel menunjukkan mean dan standar deviasi 15 skor dari 5 fold dikali 3 ulangan. SVM memiliki macro F1 0,595 ± 0,012. Std menunjukkan variasi antar-fold, bukan jaminan skor masa depan.”
+Kami memilih Linear SVM karena macro F1 test dan rata-rata CV-nya tertinggi pada hasil utama. Naive Bayes unggul pada accuracy, tetapi lebih rendah pada macro F1. SVM pun belum menyelesaikan masalah netral: recall netralnya masih rendah. Kesimpulan akhirnya, kelima model mengalahkan baseline pada macro F1, tetapi langkah berikutnya adalah memeriksa ulasan yang salah diprediksi, meninjau kualitas label, dan menguji data baru dengan pemisahan test yang benar-benar terjaga.”
 
-### Slide 16 — CV dan test
-“Skor CV tuning dan test cukup berdekatan pada pembagian ini. Itu mendukung konsistensi, tetapi tidak menjamin kinerja pada aplikasi atau periode lain.”
+## Cue presentasi interaktif
 
-### Slide 17 — Apakah selisihnya signifikan?
-“Friedman menguji perbedaan keseluruhan, Wilcoxon membandingkan pasangan, dan Holm mengoreksi banyak pengujian. Pada macro F1 ada perbedaan antarmodel; model-model mengungguli baseline. Tidak signifikan bukan berarti sama.”
+- Week 9 slide cleaning: klik langkah berikutnya, beri audiens waktu membandingkan teks.
+- Week 9 slide negasi: tampilkan bagaimana “tidak bagus” berubah makna jika negasi dibuang.
+- Week 11 tabel: gunakan pengurutan macro F1 dan accuracy untuk menunjukkan mengapa peringkat model dapat berubah.
+- Week 11 metrik: klik precision, recall, dan F1; tunjukkan bahwa rumus memakai komponen confusion matrix yang sama.
+- Jangan membaca semua tabel angka. Pilih satu perbedaan penting, minta audiens melihat pola, lalu jelaskan maknanya.
 
-### Slide 18 — Trust the score
-“Tidak ditemukan teks identik di train dan test. Test hanya punya 180 ulasan netral, jadi sedikit prediksi mengubah recall cukup terasa. Skor split waktu 0,567 mendekati CV acak 0,569, tetapi ini hanya indikasi dan memakai SVM dasar.”
+## Pertanyaan audiens yang mungkin muncul
 
-### Slide 19 — Keterbatasan
-“Label bintang bisa salah, data hanya dari satu aplikasi, fold CV saling tumpang tindih, dan test sudah diperiksa sebelum tuning selesai. Jadi notebook belum sepenuhnya mengikuti aturan test hanya sekali di akhir.”
+**Mengapa baseline accuracy 63,7 persen?** Karena mayoritas data test positif dan baseline selalu memilih positif.
 
-### Slide 20 — Pilihan model: Linear SVM
-“Kami memilih SVM karena macro F1 test dan mean CV-nya tertinggi di tabel. Naive Bayes unggul pada accuracy, tetapi macro F1-nya lebih rendah. Recall netral SVM tetap perlu diperbaiki.”
+**Mengapa macro F1 dipakai?** Karena bobot tiap kelas setara, sehingga kelas positif tidak menutupi kegagalan pada netral atau negatif.
 
-### Slide 21 — Skor adalah awal
-“Semua model melampaui baseline pada macro F1, tetapi kelas netral tetap sulit. Langkah lanjutnya adalah memeriksa salah prediksi, meninjau kualitas label, dan menguji data baru dengan test yang benar-benar terpisah.”
+**Apakah oversampling dilakukan sebelum split?** Tidak. Ia ditempatkan dalam Pipeline dan hanya diterapkan pada bagian train di tiap fold.
 
-## Tanya jawab singkat
+**Apakah terbukti tidak ada time drift?** Belum. Hasil split waktu hanya satu pemeriksaan dan perlu dianggap indikasi.
 
-- **Kenapa accuracy baseline tinggi?** Karena mayoritas test berlabel positif dan baseline selalu memilih positif.
-- **Kenapa pakai macro F1?** Karena setiap kelas mendapat bobot sama; kelas kecil tidak tertutup oleh kelas positif.
-- **Apakah oversampling dilakukan sebelum split?** Tidak. Ia harus berada di Pipeline dan hanya diterapkan pada fold train.
-- **Kenapa dua confusion matrix?** Slide 10 dan hitungan manual membahas model awal; slide 11 adalah matrix lanjutan setelah tuning dengan catatan konfigurasi RF berbeda.
-- **Apakah terbukti tidak ada time drift?** Tidak. Hasil split waktu hanya indikasi untuk dataset ini.
-- **Apakah berlaku untuk aplikasi lain?** Belum diketahui; data hanya berasal dari Threads.
-
+**Apakah model ini berlaku untuk aplikasi lain?** Belum diketahui. Dataset hanya berasal dari Threads.
