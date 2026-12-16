@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "presentations",
+  "rewrites": [
+    {
+      "source": "/week9",
+      "destination": "/Week9_Threads_Presentasi.html"
+    },
+    {
+      "source": "/week11",
+      "destination": "/Week11_Threads_Presentasi.html"
+    }
+  ]
+}
