@@ -12,7 +12,7 @@ Naskah ini membantu presenter menjelaskan alasan, hubungan, dan makna hasil—bu
 
 “Bayangkan kita ingin mengetahui pengalaman pengguna Threads dari 20.000 komentar. Membaca satu per satu akan lama dan penilaiannya bisa tidak konsisten. Karena itu kami menyiapkan data agar model bisa mencari pola secara sistematis.
 
-Kami memilih Threads karena ingin melihat keluhan dan apresiasi yang benar-benar ditulis pengguna. Ulasan diambil dari Google Play, APP_ID com.instagram.barcelona, dalam bahasa dan negara Indonesia, pada 16 Desember 2026. Dari ulasan awal, 15.161 berlabel positif, 3.635 negatif, dan 1.204 netral. Grafik memperlihatkan bahwa kelas positif jauh lebih besar daripada netral.
+Kami memilih Threads karena beberapa dari kami memang sering buka aplikasinya buat lihat obrolan yang lagi ramai. Kami jadi penasaran, pengguna lain juga nyaman memakainya atau malah punya keluhan. Ulasan diambil dari Google Play, APP_ID com.instagram.barcelona, dalam bahasa dan negara Indonesia, pada 16 Desember 2026. Dari ulasan awal, 15.161 berlabel positif, 3.635 negatif, dan 1.204 netral. Grafik memperlihatkan bahwa kelas positif jauh lebih besar daripada netral.
 
 Label dibuat dari bintang: satu-dua negatif, tiga netral, empat-lima positif. Ini membantu menyediakan label untuk belajar, tetapi rating bukan kebenaran mutlak tentang isi teks. Orang bisa memberi rating yang kurang selaras dengan kalimatnya. Jadi sejak awal kita tahu bahwa model belajar dari label yang mungkin bising.”
 
@@ -101,3 +101,4 @@ Kami memilih Linear SVM karena macro F1 test dan rata-rata CV-nya tertinggi pada
 **Apakah terbukti tidak ada time drift?** Belum. Hasil split waktu hanya satu pemeriksaan dan perlu dianggap indikasi.
 
 **Apakah model ini berlaku untuk aplikasi lain?** Belum diketahui. Dataset hanya berasal dari Threads.
+
